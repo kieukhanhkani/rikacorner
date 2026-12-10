@@ -96,7 +96,12 @@ async function applyNewProductDates(container) {
       if (!dateEl) {
         dateEl = document.createElement("span");
         dateEl.className = "product-date";
-        name.insertAdjacentElement("afterend", dateEl);
+        const previewButton = item.querySelector(".preview-btn");
+        if (previewButton) {
+          previewButton.insertAdjacentElement("afterend", dateEl);
+        } else {
+          name.insertAdjacentElement("afterend", dateEl);
+        }
       }
 
       const parsed = new Date(`${isoDate}T00:00:00`);
