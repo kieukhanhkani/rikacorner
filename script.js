@@ -72,6 +72,50 @@ async function fetchProductItems(file) {
   return items;
 }
 
+/* ===== NGAY THEM SAN PHAM MOI: DU LIEU TU GITHUB ACTIONS =====
+   Chi ap dung cho products-new.html. Ngay duoc tao tu commit dau tien
+   them ID san pham, nen sua gia/anh/video khong lam doi ngay.
+*/
+async function applyNewProductDates(container) {
+  try {
+    const response = await fetch("product-dates.json", { cache: "no-store" });
+    if (!response.ok) return;
+    const dates = await response.json();
+
+    const items = Array.from(container.querySelectorAll(".item"));
+    items.forEach(item => {
+      const input = item.querySelector('input[id]');
+      const productId = input?.id;
+      const isoDate = productId ? dates[productId] : null;
+      if (!isoDate) return;
+
+      const name = item.querySelector(".product-name");
+      if (!name) return;
+
+      let dateEl = item.querySelector(".product-date");
+      if (!dateEl) {
+        dateEl = document.createElement("span");
+        dateEl.className = "product-date";
+        name.insertAdjacentElement("afterend", dateEl);
+      }
+
+      const parsed = new Date(`${isoDate}T00:00:00`);
+      if (!Number.isNaN(parsed.getTime())) {
+        dateEl.textContent = `📅 Ngày thêm: ${parsed.toLocaleDateString("vi-VN")}`;
+      }
+      item.dataset.addedDate = isoDate;
+    });
+
+    // Chi sap xep danh sach Mau moi theo ngay them, khong sap xep ABC.
+    items.sort((a, b) =>
+      (b.dataset.addedDate || "").localeCompare(a.dataset.addedDate || "")
+    );
+    items.forEach(item => container.appendChild(item));
+  } catch (error) {
+    console.warn("Chưa tải được ngày thêm sản phẩm từ GitHub:", error);
+  }
+}
+
 async function loadNewProducts() {
   const container = document.getElementById("new");
   if (!container || container.dataset.loaded === "true") return;
@@ -79,7 +123,7 @@ async function loadNewProducts() {
     const items = await fetchProductItems(NEW_PRODUCTS_FILE);
     items.forEach(item => container.appendChild(item));
     setupTutorialButtons(container);
-    sortProducts(container);
+    await applyNewProductDates(container);
     container.dataset.loaded = "true";
   } catch (err) {
     container.innerHTML = "<p style='color:#999;'>⚠️ Không tải được sản phẩm mới. Vui lòng thử tải lại trang.</p>";
