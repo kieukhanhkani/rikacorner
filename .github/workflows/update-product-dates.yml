@@ -1,0 +1,37 @@
+
+name: Update new product dates
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "products-new.html"
+      - ".github/workflows/update-product-dates.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  generate-dates:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout full Git history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Generate product dates
+        run: python generate_product_dates.py
+
+      - name: Commit date data if changed
+        run: |
+          if git diff --quiet -- product-dates.json; then
+            echo "No date changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add product-dates.json
+          git commit -m "Update new product dates"
+          git push
