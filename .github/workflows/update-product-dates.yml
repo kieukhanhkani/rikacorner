@@ -26,10 +26,15 @@ jobs:
 
       - name: Commit date data if changed
         run: |
-          if git diff --quiet -- product-dates.json; then
+          if [ -z "$(git status --porcelain -- product-dates.json)" ]; then
             echo "No date changes."
             exit 0
           fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add product-dates.json
+          git commit -m "Update new product dates"
+          git push
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add product-dates.json
