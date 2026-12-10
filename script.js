@@ -101,8 +101,21 @@ async function applyNewProductDates(container) {
 
       const parsed = new Date(`${isoDate}T00:00:00`);
       if (!Number.isNaN(parsed.getTime())) {
-        dateEl.textContent = `📅 Ngày thêm: ${parsed.toLocaleDateString("vi-VN")}`;
+        dateEl.textContent = `Updated: ${parsed.toLocaleDateString("vi-VN")}`;
       }
+
+      // Ngày cập nhật nằm riêng bên dưới tên, chữ xám nhỏ và in nghiêng.
+      dateEl.style.setProperty("display", "block", "important");
+      dateEl.style.setProperty("flex-basis", "100%");
+      dateEl.style.setProperty("width", "100%");
+      dateEl.style.setProperty("margin", "2px 0 3px 28px");
+      dateEl.style.setProperty("font-size", "10px");
+      dateEl.style.setProperty("line-height", "1.3");
+      dateEl.style.setProperty("color", "#999999");
+      dateEl.style.setProperty("font-style", "italic");
+      dateEl.style.setProperty("font-weight", "400");
+      dateEl.style.setProperty("white-space", "nowrap");
+
       item.dataset.addedDate = isoDate;
     });
 
