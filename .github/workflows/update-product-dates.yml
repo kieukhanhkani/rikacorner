@@ -1,4 +1,3 @@
-
 name: Update new product dates
 
 on:
@@ -8,12 +7,15 @@ on:
     paths:
       - "products-new.html"
       - ".github/workflows/update-product-dates.yml"
+      - "generate_product_dates.py"
 
 permissions:
   contents: write
+
 concurrency:
   group: update-product-dates
   cancel-in-progress: true
+
 jobs:
   generate-dates:
     runs-on: ubuntu-latest
@@ -26,7 +28,6 @@ jobs:
       - name: Generate product dates
         run: python generate_product_dates.py
 
-      
       - name: Commit date data if changed
         run: |
           git add product-dates.json
@@ -37,14 +38,14 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Update new product dates"
-          for attempt in 1 2 3; do
-  git fetch origin main
-  git rebase origin/main
-  if git push origin HEAD:main; then
-    exit 0
-  fi
-  sleep 3
-done
-echo "Push failed after 3 attempts"
-exit 1
 
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git rebase origin/main
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "Push failed after 3 attempts"
+          exit 1
